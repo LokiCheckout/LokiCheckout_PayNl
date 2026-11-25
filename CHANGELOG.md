@@ -6,6 +6,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.0] - 25 November 2026
+### Added
+- PAY. customer fields (like date of birth and company) in the payment step, copied to the payment
+- Filtering of PAY. payment methods, a configurable default payment method and payment instructions
+- Instore terminal selection with pin moment options (pay now or pay at pickup)
+
+### Fixed
+- Pickup terminal kept after switching Instore back to pay now
+- Pin moment option labels not translated
+- PAY. redirect not going through the PAY. redirect controller and missing the quote reference (mqid)
+- Payment methods not refreshed when changing the shipping company
+- Payment icons using a generic alt text instead of the method title
+- iDEAL fast checkout forms posting to a hardcoded URL instead of the store URL, and hidden fields not attribute-escaped
+- iDEAL fast checkout dialog and Biller company autocomplete missing accessible labels
+- Deprecation warnings with PHP 8.6 because of implicit trim() characters
+- Missing module dependencies on Loki_FieldComponents, Magento_Checkout and Magento_Payment
+
 ## [2.0.23] - 16 November 2026
 ### Fixed
 - Document existing PAY. functionality as user stories
