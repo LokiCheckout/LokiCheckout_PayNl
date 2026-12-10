@@ -9,6 +9,7 @@ use Magento\Customer\Model\Customer;
 use Magento\Customer\Model\Session as CustomerSession;
 use Magento\Customer\Test\Fixture\Customer as CustomerFixture;
 use Magento\Framework\App\Config\ScopeConfigInterface;
+use Magento\Store\Model\ScopeInterface;
 use Magento\TestFramework\Fixture\Config as ConfigFixture;
 use Magento\TestFramework\Fixture\DataFixture;
 use Magento\TestFramework\Fixture\DataFixtureStorageManager;
@@ -66,7 +67,7 @@ class IdealFastCheckoutTest extends TestCase
     final public function testModalIsDisabled(): void
     {
         $scopeConfig = $this->getObjectManager()->get(ScopeConfigInterface::class);
-        $this->assertEquals(0, $scopeConfig->getValue('payment/paynl_payment_ideal/fast_checkout_show_modal'));
+        $this->assertEquals(0, $scopeConfig->getValue('payment/paynl_payment_ideal/fast_checkout_show_modal', ScopeInterface::SCOPE_STORE));
 
         $idealFastCheckout = $this->getInstance();
         $actual = $idealFastCheckout->modalEnabled();
