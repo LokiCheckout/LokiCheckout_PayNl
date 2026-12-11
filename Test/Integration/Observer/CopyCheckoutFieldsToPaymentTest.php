@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace LokiCheckout\PayNl\Test\Integration\Observer;
 
 use LokiCheckout\PayNl\Observer\CopyCheckoutFieldsToPayment;
+use LokiCheckout\PayNl\Test\Integration\Traits\PayNlTestTrait;
 use Magento\Framework\App\ObjectManager;
 use Magento\Framework\Event;
 use Magento\Framework\Event\ConfigInterface as EventConfig;
@@ -12,10 +13,28 @@ use Magento\Framework\Event\Observer;
 use Magento\Quote\Model\Quote;
 use Magento\Sales\Model\Order;
 use Magento\Sales\Model\Order\Payment as OrderPayment;
+use Magento\TestFramework\Fixture\AppArea;
 use PHPUnit\Framework\TestCase;
 
+#[AppArea('frontend')]
 class CopyCheckoutFieldsToPaymentTest extends TestCase
 {
+    use PayNlTestTrait;
+
+    protected function setUp(): void
+    {
+        foreach (['paynl_payment_afterpay', 'paynl_payment_billink'] as $methodCode) {
+            foreach (['showdob', 'showkvk', 'showvat'] as $configKey) {
+                $this->setStoreConfigValue('payment/' . $methodCode . '/' . $configKey, '3');
+            }
+        }
+    }
+
+    protected function tearDown(): void
+    {
+        $this->restoreConfig();
+    }
+
     public function testObserverIsRegistered(): void
     {
         $observers = ObjectManager::getInstance()->get(EventConfig::class)
@@ -79,6 +98,25 @@ class CopyCheckoutFieldsToPaymentTest extends TestCase
         $this->assertSame('87654321', $quote->getPayment()->getAdditionalInformation('cocnumber'));
         $this->assertSame('03-03-1991', $order->getPayment()->getAdditionalInformation('dob'));
         $this->assertSame('12345678', $order->getPayment()->getAdditionalInformation('cocnumber'));
+    }
+
+    public function testValuesAreOnlyCopiedFromCheckoutMode(): void
+    {
+        $this->setStoreConfigValue('payment/paynl_payment_billink/showdob', '1');
+        $this->setStoreConfigValue('payment/paynl_payment_billink/showvat', '0');
+        $quote = $this->createQuote('paynl_payment_billink');
+        $quote->getBillingAddress()->setVatId('NL000000000B00');
+        $quote->getBillingAddress()->setData('paynl_coc_number', '12345678');
+        $quote->setCustomerDob('1975-12-01');
+        $order = $this->createOrder();
+
+        $this->execute($quote, $order);
+
+        foreach ([$quote->getPayment(), $order->getPayment()] as $payment) {
+            $this->assertNull($payment->getAdditionalInformation('dob'));
+            $this->assertNull($payment->getAdditionalInformation('vatnumber'));
+            $this->assertSame('12345678', $payment->getAdditionalInformation('cocnumber'));
+        }
     }
 
     public function testOtherMethodsAreIgnored(): void

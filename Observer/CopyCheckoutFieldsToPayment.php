@@ -2,13 +2,16 @@
 
 namespace LokiCheckout\PayNl\Observer;
 
+use LokiCheckout\PayNl\Component\Checkout\Payment\Method\CustomerFields\CustomerFieldsViewModel;
 use LokiCheckout\PayNl\Util\DateOfBirth;
 use Magento\Framework\Api\AttributeInterface;
+use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\Event\Observer;
 use Magento\Framework\Event\ObserverInterface;
 use Magento\Quote\Model\Quote;
 use Magento\Quote\Model\Quote\Address;
 use Magento\Sales\Model\Order;
+use Magento\Store\Model\ScopeInterface;
 
 class CopyCheckoutFieldsToPayment implements ObserverInterface
 {
@@ -16,8 +19,15 @@ class CopyCheckoutFieldsToPayment implements ObserverInterface
     public const KEY_COC_NUMBER = 'cocnumber';
     public const KEY_VAT_NUMBER = 'vatnumber';
 
+    private const CONFIG_KEYS = [
+        self::KEY_DOB => 'showdob',
+        self::KEY_COC_NUMBER => 'showkvk',
+        self::KEY_VAT_NUMBER => 'showvat',
+    ];
+
     public function __construct(
         private readonly DateOfBirth $dateOfBirth,
+        private readonly ScopeConfigInterface $scopeConfig,
     ) {
     }
 
@@ -29,7 +39,8 @@ class CopyCheckoutFieldsToPayment implements ObserverInterface
         }
 
         $quotePayment = $quote->getPayment();
-        if (false === str_starts_with((string)$quotePayment->getMethod(), 'paynl_')) {
+        $methodCode = (string)$quotePayment->getMethod();
+        if (false === str_starts_with($methodCode, 'paynl_')) {
             return;
         }
 
@@ -37,7 +48,7 @@ class CopyCheckoutFieldsToPayment implements ObserverInterface
         $orderPayment = $order instanceof Order ? $order->getPayment() : null;
 
         foreach ($this->getCheckoutValues($quote) as $key => $value) {
-            if ($value === '') {
+            if ($value === '' || false === $this->isCopyFromCheckout($methodCode, $key, (int)$quote->getStoreId())) {
                 continue;
             }
 
@@ -73,6 +84,17 @@ class CopyCheckoutFieldsToPayment implements ObserverInterface
             self::KEY_COC_NUMBER => $this->getAddressAttribute($billingAddress, 'paynl_coc_number'),
             self::KEY_VAT_NUMBER => $vatNumber,
         ];
+    }
+
+    private function isCopyFromCheckout(string $methodCode, string $key, int $storeId): bool
+    {
+        $mode = (int)$this->scopeConfig->getValue(
+            'payment/' . $methodCode . '/' . self::CONFIG_KEYS[$key],
+            ScopeInterface::SCOPE_STORE,
+            $storeId
+        );
+
+        return $mode === CustomerFieldsViewModel::MODE_FROM_CHECKOUT;
     }
 
     private function getAddressAttribute(Address $address, string $attributeCode): string
