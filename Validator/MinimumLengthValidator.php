@@ -10,6 +10,8 @@ class MinimumLengthValidator implements ValidatorInterface
     public function __construct(
         private readonly string $errorMessage,
         private readonly int $minimumLength = 8,
+        private readonly int $maximumLength = 0,
+        private readonly string $pattern = '',
     ) {
     }
 
@@ -24,7 +26,16 @@ class MinimumLengthValidator implements ValidatorInterface
             return true;
         }
 
-        if (mb_strlen($value) < $this->minimumLength) {
+        $length = mb_strlen($value);
+        if ($length < $this->minimumLength) {
+            return [__($this->errorMessage)];
+        }
+
+        if ($this->maximumLength > 0 && $length > $this->maximumLength) {
+            return [__($this->errorMessage)];
+        }
+
+        if ($this->pattern !== '' && preg_match($this->pattern, $value) !== 1) {
             return [__($this->errorMessage)];
         }
 

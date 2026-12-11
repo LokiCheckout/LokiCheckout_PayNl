@@ -16,12 +16,14 @@ class ValidatorsTest extends TestCase
 {
     public function testValidatorsAreRegistered(): void
     {
-        $validators = $this->getRegistry()->getApplicableValidators(['paynl_dob', 'paynl_coc', 'paynl_vat']);
+        $names = ['paynl_dob', 'paynl_coc', 'paynl_vat', 'paynl_company'];
+        $validators = $this->getRegistry()->getApplicableValidators($names);
 
-        $this->assertSame(['paynl_dob', 'paynl_coc', 'paynl_vat'], array_keys($validators));
+        $this->assertSame($names, array_keys($validators));
         $this->assertInstanceOf(DobValidator::class, $validators['paynl_dob']);
         $this->assertInstanceOf(MinimumLengthValidator::class, $validators['paynl_coc']);
         $this->assertInstanceOf(MinimumLengthValidator::class, $validators['paynl_vat']);
+        $this->assertInstanceOf(MinimumLengthValidator::class, $validators['paynl_company']);
     }
 
     public static function getDobCases(): array
@@ -58,6 +60,15 @@ class ValidatorsTest extends TestCase
             'vat too short' => ['paynl_vat', 'NL12345', 'Please enter a valid VAT number'],
             'vat valid' => ['paynl_vat', 'NL123456789B01', true],
             'vat array' => ['paynl_vat', ['x'], true],
+            'coc too long' => ['paynl_coc', str_repeat('1', 65), 'Please enter a valid CoC number'],
+            'coc with dots' => ['paynl_coc', '1234.5678', true],
+            'coc invalid characters' => ['paynl_coc', '12345678<b>', 'Please enter a valid CoC number'],
+            'vat too long' => ['paynl_vat', 'NL' . str_repeat('1', 63), 'Please enter a valid VAT number'],
+            'vat with separators' => ['paynl_vat', 'CHE-123.456.789', true],
+            'vat invalid characters' => ['paynl_vat', "NL123456789B01'--", 'Please enter a valid VAT number'],
+            'company valid' => ['paynl_company', 'Yireo B.V. & Co', true],
+            'company empty' => ['paynl_company', '', true],
+            'company too long' => ['paynl_company', str_repeat('a', 129), 'Please enter a valid company name'],
         ];
     }
 

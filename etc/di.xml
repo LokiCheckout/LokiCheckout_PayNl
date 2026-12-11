@@ -12,6 +12,8 @@
         <arguments>
             <argument name="errorMessage" xsi:type="string">Please enter a valid CoC number</argument>
             <argument name="minimumLength" xsi:type="number">8</argument>
+            <argument name="maximumLength" xsi:type="number">64</argument>
+            <argument name="pattern" xsi:type="string">/^[A-Za-z0-9 .\-]+$/</argument>
         </arguments>
     </virtualType>
 
@@ -19,6 +21,16 @@
         <arguments>
             <argument name="errorMessage" xsi:type="string">Please enter a valid VAT number</argument>
             <argument name="minimumLength" xsi:type="number">8</argument>
+            <argument name="maximumLength" xsi:type="number">64</argument>
+            <argument name="pattern" xsi:type="string">/^[A-Za-z0-9 .\-]+$/</argument>
+        </arguments>
+    </virtualType>
+
+    <virtualType name="LokiCheckout\PayNl\Validator\CompanyValidator" type="LokiCheckout\PayNl\Validator\MinimumLengthValidator">
+        <arguments>
+            <argument name="errorMessage" xsi:type="string">Please enter a valid company name</argument>
+            <argument name="minimumLength" xsi:type="number">1</argument>
+            <argument name="maximumLength" xsi:type="number">128</argument>
         </arguments>
     </virtualType>
 
@@ -28,6 +40,7 @@
                 <item name="paynl_coc" xsi:type="object">LokiCheckout\PayNl\Validator\CocNumberValidator</item>
                 <item name="paynl_vat" xsi:type="object">LokiCheckout\PayNl\Validator\VatNumberValidator</item>
                 <item name="paynl_dob" xsi:type="object">LokiCheckout\PayNl\Validator\DobValidator</item>
+                <item name="paynl_company" xsi:type="object">LokiCheckout\PayNl\Validator\CompanyValidator</item>
             </argument>
         </arguments>
     </type>

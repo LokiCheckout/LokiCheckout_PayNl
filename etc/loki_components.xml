@@ -79,7 +79,9 @@
 
     <component
         name="loki-checkout.payment.methods.paynl_payment_biller.form.companyfield"
-        group="paynl-customer-fields"/>
+        group="paynl-customer-fields">
+        <validator name="paynl_company"/>
+    </component>
 
     <component
         name="loki-checkout.payment.methods.paynl_payment_billink.form.dob"

@@ -55,6 +55,10 @@ class CustomerFieldsRepository extends AdditionalInformationRepository
 
     public function saveValue(mixed $value): void
     {
+        if (false === $this->isFieldVisible()) {
+            return;
+        }
+
         $propertyName = $this->getPropertyName();
 
         if ($propertyName === CustomerFieldsViewModel::FIELD_BILLINK_AGREE) {
@@ -70,6 +74,16 @@ class CustomerFieldsRepository extends AdditionalInformationRepository
         }
 
         $this->saveProperty($value);
+    }
+
+    private function isFieldVisible(): bool
+    {
+        $viewModel = $this->getViewModel();
+        if (false === $viewModel instanceof CustomerFieldsViewModel) {
+            return true;
+        }
+
+        return $viewModel->isFieldVisible();
     }
 
     private function isChecked(mixed $value): bool

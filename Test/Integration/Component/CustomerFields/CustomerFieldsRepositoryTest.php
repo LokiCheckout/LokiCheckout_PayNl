@@ -33,6 +33,20 @@ class CustomerFieldsRepositoryTest extends TestCase
 {
     use PayNlTestTrait;
 
+    protected function setUp(): void
+    {
+        foreach (['paynl_payment_afterpay', 'paynl_payment_biller', 'paynl_payment_billink'] as $methodCode) {
+            foreach (['showdob', 'showkvk', 'showvat', 'showcompanyfield'] as $configKey) {
+                $this->setStoreConfigValue('payment/' . $methodCode . '/' . $configKey, '1');
+            }
+        }
+    }
+
+    protected function tearDown(): void
+    {
+        $this->restoreConfig();
+    }
+
     public function testDobIsStoredInPayNlFormat(): void
     {
         $quote = $this->initCart('paynl_payment_billink');
@@ -100,6 +114,30 @@ class CustomerFieldsRepositoryTest extends TestCase
         $this->assertSame('12345678', $this->getRepository('paynl_payment_biller', 'cocnumber')->getValue());
         $this->assertSame('', $this->getRepository('paynl_payment_biller', 'dob')->getDefaultValue());
         $this->assertSame('', $this->getRepository('paynl_payment_biller', 'cocnumber')->getDefaultValue());
+    }
+
+    public function testHiddenFieldsAreNotStored(): void
+    {
+        $this->setStoreConfigValue('payment/paynl_payment_biller/showkvk', '0');
+        $this->setStoreConfigValue('payment/paynl_payment_biller/showdob', '3');
+        $quote = $this->initCart('paynl_payment_biller');
+
+        $this->getRepository('paynl_payment_biller', 'cocnumber')->saveValue('12345678');
+        $this->getRepository('paynl_payment_biller', 'dob')->saveValue('1980-01-31');
+
+        $payment = $this->reloadQuote($quote)->getPayment();
+        $this->assertNull($payment->getAdditionalInformation('cocnumber'));
+        $this->assertNull($payment->getAdditionalInformation('dob'));
+    }
+
+    public function testBillinkAgreeIsNotStoredWhenHidden(): void
+    {
+        $this->setStoreConfigValue('payment/paynl_payment_billink/showkvk', '0');
+        $quote = $this->initCart('paynl_payment_billink');
+
+        $this->getRepository('paynl_payment_billink', 'billink_agree')->saveValue('1');
+
+        $this->assertNull($this->reloadQuote($quote)->getPayment()->getAdditionalInformation('billink_agree'));
     }
 
     public static function getBillinkAgreeCases(): array
