@@ -33,7 +33,7 @@ $currentValue = (string)$viewModel->getValue();
                                class="<?= $escaper->escapeHtmlAttr($css('form-radio', 'input')) ?>"
                                name="<?= $escaper->escapeHtmlAttr($viewModel->getFieldName()) ?>"
                                value="<?= $escaper->escapeHtmlAttr($terminal['id']) ?>"
-                               <?= $currentValue === $terminal['id'] ? 'checked' : '' ?>
+                               <?= $escaper->escapeHtmlAttr($currentValue === $terminal['id'] ? 'checked' : '') ?>
                                :checked="isChecked"
                                @change="submitValue"
                         />
