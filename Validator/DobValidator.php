@@ -25,7 +25,7 @@ class DobValidator implements ValidatorInterface
             return [__('Please enter a valid date')];
         }
 
-        if ($date >= new DateTimeImmutable('today')) {
+        if ($date >= new DateTimeImmutable('today') || $date < new DateTimeImmutable('today -120 years')) {
             return [__('Please enter a valid date of birth')];
         }
 

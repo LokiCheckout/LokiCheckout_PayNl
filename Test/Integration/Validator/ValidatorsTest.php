@@ -38,6 +38,9 @@ class ValidatorsTest extends TestCase
             'impossible date' => ['1980-02-31', 'Please enter a valid date'],
             'today' => [date('Y-m-d'), 'Please enter a valid date of birth'],
             'future' => [date('Y-m-d', strtotime('+1 year')), 'Please enter a valid date of birth'],
+            'too old' => [date('Y-m-d', strtotime('-121 years')), 'Please enter a valid date of birth'],
+            'year one' => ['0001-01-01', 'Please enter a valid date of birth'],
+            'old but valid' => [date('Y-m-d', strtotime('-119 years')), true],
         ];
     }
 
