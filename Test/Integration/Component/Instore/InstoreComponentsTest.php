@@ -341,11 +341,61 @@ class InstoreComponentsTest extends TestCase
         $this->setStoreConfigValue('payment/paynl_payment_instore/pinmoment_terminal', 'TH-6');
         $quote = $this->initInstoreCart();
 
-        $this->getTerminalRepository()->saveValue('TH-6');
-        $this->assertSame('TH-6', $this->reloadQuote($quote)->getPayment()->getAdditionalInformation('payment_option'));
+        $this->getTerminalRepository()->saveValue('TH-5');
+        $this->assertSame('TH-5', $this->reloadQuote($quote)->getPayment()->getAdditionalInformation('payment_option'));
 
         $this->getTerminalRepository()->saveValue('0');
-        $this->assertSame('TH-6', $this->reloadQuote($quote)->getPayment()->getAdditionalInformation('payment_option'));
+        $this->assertSame('TH-5', $this->reloadQuote($quote)->getPayment()->getAdditionalInformation('payment_option'));
+    }
+
+    public function testPickupTerminalIsRejectedWhenPayingNow(): void
+    {
+        $this->setStoreConfigValue('payment/paynl_payment_instore/pinmoment_terminal', 'TH-2');
+        $quote = $this->initInstoreCart();
+        $component = $this->getComponentByName(self::TERMINAL);
+
+        $component->getRepository()->saveValue('TH-2');
+
+        $this->assertNull($this->reloadQuote($quote)->getPayment()->getAdditionalInformation('payment_option'));
+        $this->assertSame(['Please select a valid terminal'], $this->getErrors($component));
+        $this->assertSame([['id' => 'TH-1', 'label' => 'Terminal 1']], $this->getTerminalViewModel()->getTerminals());
+    }
+
+    public function testPickupTerminalIsAcceptedWhenPayingAtPickup(): void
+    {
+        $this->setStoreConfigValue('payment/paynl_payment_instore/pinmoment', '1');
+        $this->setStoreConfigValue('payment/paynl_payment_instore/pinmoment_terminal', 'TH-2');
+        $quote = $this->initInstoreCart('instore_pickup');
+
+        $this->getTerminalRepository()->saveValue('TH-2');
+
+        $this->assertSame('TH-2', $this->reloadQuote($quote)->getPayment()->getAdditionalInformation('payment_option'));
+    }
+
+    public function testPickupTerminalIsAllowedWhenItIsTheDefaultTerminal(): void
+    {
+        $this->setStoreConfigValue('payment/paynl_payment_instore/default_terminal', 'TH-2');
+        $this->setStoreConfigValue('payment/paynl_payment_instore/pinmoment_terminal', 'TH-2');
+        $quote = $this->initInstoreCart();
+
+        $this->getTerminalRepository()->saveValue('TH-2');
+
+        $this->assertSame('TH-2', $this->reloadQuote($quote)->getPayment()->getAdditionalInformation('payment_option'));
+        $this->assertCount(2, $this->getTerminalViewModel()->getTerminals());
+    }
+
+    public function testHiddenTerminalSelectionIgnoresInput(): void
+    {
+        $this->setStoreConfigValue('payment/paynl_payment_instore/hide_terminal_selection', '1');
+        $this->setStoreConfigValue('payment/paynl_payment_instore/default_terminal', 'TH-1');
+        $quote = $this->initInstoreCart();
+        $repository = $this->getTerminalRepository();
+
+        $repository->saveValue('TH-2');
+        $this->assertNull($this->reloadQuote($quote)->getPayment()->getAdditionalInformation('payment_option'));
+
+        $this->getCheckoutQuote()->getPayment()->setAdditionalInformation('payment_option', 'TH-2');
+        $this->assertSame('TH-1', $repository->getValue());
     }
 
     public function testDefaultTerminalIsUsedAsValue(): void

@@ -14,6 +14,7 @@ class TerminalRepository extends AdditionalInformationRepository
 {
     public function __construct(
         private readonly TerminalProvider $terminalProvider,
+        private readonly InstoreState $instoreState,
     ) {
     }
 
@@ -48,7 +49,7 @@ class TerminalRepository extends AdditionalInformationRepository
         }
 
         $terminals = $this->terminalProvider->getTerminals();
-        if (count($terminals) === 1) {
+        if (count($terminals) === 1 && $this->isValidTerminal($terminals[0]['id'])) {
             return $terminals[0]['id'];
         }
 
@@ -57,6 +58,10 @@ class TerminalRepository extends AdditionalInformationRepository
 
     public function saveValue(mixed $value): void
     {
+        if ($this->isSelectionLocked()) {
+            return;
+        }
+
         $terminalId = is_scalar($value) ? trim((string)$value, " \f\n\r\t\v\x00") : '';
         if (false === $this->isValidTerminal($terminalId)) {
             if ($terminalId !== '') {
@@ -69,20 +74,41 @@ class TerminalRepository extends AdditionalInformationRepository
         $this->saveProperty($terminalId);
     }
 
+    private function isSelectionLocked(): bool
+    {
+        return $this->instoreState->isTerminalSelectionHidden() && $this->instoreState->hasDefaultTerminal();
+    }
+
     private function isValidTerminal(string $terminalId): bool
     {
-        if ($terminalId === '') {
+        if ($terminalId === '' || $terminalId === TerminalProvider::NO_TERMINAL) {
             return false;
+        }
+
+        $defaultTerminal = $this->terminalProvider->getDefaultTerminal();
+        if ($this->isSelectionLocked()) {
+            return $terminalId === $defaultTerminal || $this->isAllowedPickupTerminal($terminalId);
+        }
+
+        if ($terminalId === $this->terminalProvider->getPinMomentTerminal() && $terminalId !== $defaultTerminal) {
+            return $this->isAllowedPickupTerminal($terminalId);
         }
 
         if ($this->terminalProvider->getTerminalById($terminalId) !== null) {
             return true;
         }
 
-        return in_array(
-            $terminalId,
-            [$this->terminalProvider->getDefaultTerminal(), $this->terminalProvider->getPinMomentTerminal()],
-            true
-        ) && $terminalId !== TerminalProvider::NO_TERMINAL;
+        return $terminalId === $defaultTerminal;
+    }
+
+    private function isAllowedPickupTerminal(string $terminalId): bool
+    {
+        if ($terminalId !== $this->terminalProvider->getPinMomentTerminal()) {
+            return false;
+        }
+
+        $quote = $this->getContext()->getCheckoutState()->getQuote();
+
+        return $this->instoreState->isPayAtPickup($quote);
     }
 }

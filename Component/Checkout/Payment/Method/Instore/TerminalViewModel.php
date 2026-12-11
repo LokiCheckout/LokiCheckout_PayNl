@@ -23,7 +23,17 @@ class TerminalViewModel extends AdditionalInformationViewModel
      */
     public function getTerminals(): array
     {
-        return $this->terminalProvider->getTerminals();
+        $pinMomentTerminal = $this->terminalProvider->getPinMomentTerminal();
+        if ($pinMomentTerminal === TerminalProvider::NO_TERMINAL
+            || $pinMomentTerminal === $this->terminalProvider->getDefaultTerminal()
+            || $this->instoreState->isPayAtPickup($this->getContext()->getCheckoutState()->getQuote())) {
+            return $this->terminalProvider->getTerminals();
+        }
+
+        return array_values(array_filter(
+            $this->terminalProvider->getTerminals(),
+            static fn (array $terminal): bool => $terminal['id'] !== $pinMomentTerminal
+        ));
     }
 
     public function isAllowRendering(): bool
