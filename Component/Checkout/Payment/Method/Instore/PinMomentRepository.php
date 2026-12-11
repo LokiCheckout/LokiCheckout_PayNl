@@ -14,6 +14,7 @@ class PinMomentRepository extends AdditionalInformationRepository
 {
     public function __construct(
         private readonly TerminalProvider $terminalProvider,
+        private readonly InstoreState $instoreState,
     ) {
     }
 
@@ -57,6 +58,11 @@ class PinMomentRepository extends AdditionalInformationRepository
 
     private function normalize(mixed $value): string
     {
+        $quote = $this->getContext()->getCheckoutState()->getQuote();
+        if (false === $this->instoreState->isPinMomentChoiceAvailable($quote)) {
+            return InstoreState::PINMOMENT_CHECKOUT;
+        }
+
         if (is_scalar($value) && (string)$value === InstoreState::PINMOMENT_PICKUP) {
             return InstoreState::PINMOMENT_PICKUP;
         }

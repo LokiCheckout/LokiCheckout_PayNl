@@ -9,6 +9,7 @@ use LokiCheckout\PayNl\Component\Checkout\Payment\Method\Instore\PinMomentReposi
 use LokiCheckout\PayNl\Component\Checkout\Payment\Method\Instore\PinMomentViewModel;
 use LokiCheckout\PayNl\Component\Checkout\Payment\Method\Instore\TerminalRepository;
 use LokiCheckout\PayNl\Component\Checkout\Payment\Method\Instore\TerminalViewModel;
+use LokiCheckout\Core\ViewModel\CheckoutState;
 use LokiCheckout\PayNl\Test\Integration\Traits\PayNlTestTrait;
 use Magento\Catalog\Test\Fixture\Product as ProductFixture;
 use Magento\Checkout\Test\Fixture\SetBillingAddress as SetBillingAddressFixture;
@@ -114,6 +115,7 @@ class InstoreComponentsTest extends TestCase
 
     public function testPinMomentPickupStoresPickupTerminal(): void
     {
+        $this->setStoreConfigValue('payment/paynl_payment_instore/pinmoment', '2');
         $this->setStoreConfigValue('payment/paynl_payment_instore/pinmoment_terminal', 'TH-9');
         $quote = $this->initInstoreCart('instore_pickup');
 
@@ -122,11 +124,13 @@ class InstoreComponentsTest extends TestCase
         $payment = $this->reloadQuote($quote)->getPayment();
         $this->assertSame('1', $payment->getAdditionalInformation('pinmoment'));
         $this->assertSame('TH-9', $payment->getAdditionalInformation('payment_option'));
+        $this->getCheckoutQuote()->getShippingAddress()->setShippingMethod('instore_pickup');
         $this->assertSame('1', $this->getPinMomentRepository()->getValue());
     }
 
     public function testPinMomentCheckoutAfterPickupClearsPickupTerminal(): void
     {
+        $this->setStoreConfigValue('payment/paynl_payment_instore/pinmoment', '2');
         $this->setStoreConfigValue('payment/paynl_payment_instore/pinmoment_terminal', 'TH-9');
         $quote = $this->initInstoreCart('instore_pickup');
 
@@ -140,6 +144,7 @@ class InstoreComponentsTest extends TestCase
 
     public function testPinMomentCheckoutAfterPickupFallsBackToDefaultTerminal(): void
     {
+        $this->setStoreConfigValue('payment/paynl_payment_instore/pinmoment', '2');
         $this->setStoreConfigValue('payment/paynl_payment_instore/pinmoment_terminal', 'TH-9');
         $this->setStoreConfigValue('payment/paynl_payment_instore/default_terminal', 'TH-1');
         $this->initInstoreCart('instore_pickup');
@@ -152,8 +157,10 @@ class InstoreComponentsTest extends TestCase
 
     public function testPinMomentPickupWithoutPickupTerminalKeepsTerminal(): void
     {
+        $this->setStoreConfigValue('payment/paynl_payment_instore/pinmoment', '2');
         $quote = $this->initInstoreCart('instore_pickup');
         $this->getTerminalRepository()->saveValue('TH-2');
+        $this->getCheckoutQuote()->getShippingAddress()->setShippingMethod('instore_pickup');
 
         $this->getPinMomentRepository()->saveValue('1');
 
@@ -173,6 +180,46 @@ class InstoreComponentsTest extends TestCase
         $payment = $this->reloadQuote($quote)->getPayment();
         $this->assertSame('0', $payment->getAdditionalInformation('pinmoment'));
         $this->assertSame('TH-1', $payment->getAdditionalInformation('payment_option'));
+    }
+
+    public function testPinMomentPickupIsIgnoredWithoutChoiceConfig(): void
+    {
+        $this->setStoreConfigValue('payment/paynl_payment_instore/pinmoment_terminal', 'TH-9');
+        foreach (['0', '1'] as $pinMoment) {
+            $this->setStoreConfigValue('payment/paynl_payment_instore/pinmoment', $pinMoment);
+            $quote = $this->initInstoreCart('instore_pickup');
+
+            $this->getPinMomentRepository()->saveValue('1');
+
+            $payment = $this->reloadQuote($quote)->getPayment();
+            $this->assertSame('0', $payment->getAdditionalInformation('pinmoment'), 'pinmoment ' . $pinMoment);
+            $this->assertNotSame('TH-9', $payment->getAdditionalInformation('payment_option'));
+        }
+    }
+
+    public function testPinMomentPickupIsIgnoredWithoutPickupShipping(): void
+    {
+        $this->setStoreConfigValue('payment/paynl_payment_instore/pinmoment', '2');
+        $this->setStoreConfigValue('payment/paynl_payment_instore/pinmoment_terminal', 'TH-9');
+        $quote = $this->initInstoreCart('flatrate_flatrate');
+
+        $this->getPinMomentRepository()->saveValue('1');
+
+        $payment = $this->reloadQuote($quote)->getPayment();
+        $this->assertSame('0', $payment->getAdditionalInformation('pinmoment'));
+        $this->assertNotSame('TH-9', $payment->getAdditionalInformation('payment_option'));
+    }
+
+    public function testStoredPinMomentPickupIsReadAsCheckoutAfterShippingSwitch(): void
+    {
+        $this->setStoreConfigValue('payment/paynl_payment_instore/pinmoment', '2');
+        $quote = $this->initInstoreCart('instore_pickup');
+        $this->getPinMomentRepository()->saveValue('1');
+        $this->assertSame('1', $this->reloadQuote($quote)->getPayment()->getAdditionalInformation('pinmoment'));
+
+        $this->getCheckoutQuote()->getShippingAddress()->setShippingMethod('flatrate_flatrate');
+
+        $this->assertSame('0', $this->getPinMomentRepository()->getValue());
     }
 
     public function testInvalidPinMomentIsStoredAsCheckout(): void
@@ -346,6 +393,11 @@ class InstoreComponentsTest extends TestCase
         $quote->getShippingAddress()->setShippingMethod($shippingMethod);
 
         return $quote;
+    }
+
+    private function getCheckoutQuote(): Quote
+    {
+        return $this->getTestObjectManager()->get(CheckoutState::class)->getQuote();
     }
 
     private function getErrors(ComponentInterface $component): array
