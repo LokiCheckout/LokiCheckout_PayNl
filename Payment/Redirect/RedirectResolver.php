@@ -46,17 +46,14 @@ class RedirectResolver implements RedirectResolverInterface
 
     public function getQuoteIdentifier(OrderInterface $order): string
     {
-        $quoteId = (int)$order->getQuoteId();
         if ((int)$order->getCustomerId() > 0) {
-            return (string)$quoteId;
+            return '';
         }
 
         try {
-            $maskedQuoteId = $this->quoteIdToMaskedQuoteId->execute($quoteId);
+            return $this->quoteIdToMaskedQuoteId->execute((int)$order->getQuoteId());
         } catch (Throwable) {
-            return (string)$quoteId;
+            return '';
         }
-
-        return $maskedQuoteId !== '' ? $maskedQuoteId : (string)$quoteId;
     }
 }

@@ -68,7 +68,7 @@ final class RedirectResolverTest extends TestCase
         $this->assertSame('abcMasked123', $this->getQueryParam($url, 'mqid'));
     }
 
-    public function testGuestOrderFallsBackToNumericQuoteIdWhenMaskIsEmpty(): void
+    public function testGuestOrderHasEmptyQuoteIdWhenMaskIsEmpty(): void
     {
         $method = $this->getPaymentHelper()->getMethodInstance('paynl_payment_ideal');
         $maskedQuoteId = $this->createMock(QuoteIdToMaskedQuoteIdInterface::class);
@@ -77,10 +77,10 @@ final class RedirectResolverTest extends TestCase
         $url = $this->getInstance($maskedQuoteId)->resolve($this->getRedirectContext($method, $this->createOrder(42)));
 
         $this->assertIsString($url);
-        $this->assertSame('42', $this->getQueryParam($url, 'mqid'));
+        $this->assertSame('', $this->getQueryParam($url, 'mqid'));
     }
 
-    public function testGuestOrderFallsBackToNumericQuoteIdWhenMaskFails(): void
+    public function testGuestOrderHasEmptyQuoteIdWhenMaskFails(): void
     {
         $method = $this->getPaymentHelper()->getMethodInstance('paynl_payment_ideal');
         $maskedQuoteId = $this->createMock(QuoteIdToMaskedQuoteIdInterface::class);
@@ -89,10 +89,10 @@ final class RedirectResolverTest extends TestCase
         $url = $this->getInstance($maskedQuoteId)->resolve($this->getRedirectContext($method, $this->createOrder(42)));
 
         $this->assertIsString($url);
-        $this->assertSame('42', $this->getQueryParam($url, 'mqid'));
+        $this->assertSame('', $this->getQueryParam($url, 'mqid'));
     }
 
-    public function testCustomerOrderIsRedirectedWithNumericQuoteId(): void
+    public function testCustomerOrderIsRedirectedWithoutQuoteId(): void
     {
         $method = $this->getPaymentHelper()->getMethodInstance('paynl_payment_ideal');
         $maskedQuoteId = $this->createMock(QuoteIdToMaskedQuoteIdInterface::class);
@@ -103,7 +103,7 @@ final class RedirectResolverTest extends TestCase
         );
 
         $this->assertIsString($url);
-        $this->assertSame('42', $this->getQueryParam($url, 'mqid'));
+        $this->assertSame('', $this->getQueryParam($url, 'mqid'));
     }
 
     public function testOtherMethodIsNotRedirected(): void
