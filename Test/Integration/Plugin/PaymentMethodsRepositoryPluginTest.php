@@ -126,6 +126,15 @@ class PaymentMethodsRepositoryPluginTest extends TestCase
         $this->assertFalse($this->getPlugin()->isAllowed($method, $this->createQuote()));
     }
 
+    public function testFailingClientCheckHidesPayNlMethod(): void
+    {
+        $method = $this->createMock(PaymentMethod::class);
+        $method->method('getCode')->willReturn('paynl_payment_instore');
+        $method->method('isCurrentIpValid')->willThrowException(new \RuntimeException('Failure'));
+
+        $this->assertFalse($this->getPlugin()->isAllowed($method, $this->createQuote()));
+    }
+
     public function testValidClientShowsPayNlMethod(): void
     {
         $method = $this->createMock(PaymentMethod::class);

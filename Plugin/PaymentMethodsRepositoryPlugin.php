@@ -151,7 +151,7 @@ class PaymentMethodsRepositoryPlugin
         try {
             return (bool)$method->isCurrentIpValid() && (bool)$method->isCurrentAgentValid();
         } catch (Throwable) {
-            return true;
+            return false;
         }
     }
 
