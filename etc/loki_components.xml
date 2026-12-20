@@ -246,6 +246,13 @@
         repository="LokiCheckout\PayNl\Component\Checkout\Payment\Method\Instore\TerminalRepository"
     />
 
+    <component
+        name="loki-checkout.payment.methods.paynl_payment_metjebank.form.payment_option"
+        context="LokiCheckout\Core\Component\Base\Generic\CheckoutContext"
+        viewModel="LokiCheckout\PayNl\Component\Checkout\Payment\Method\Metjebank\IssuerViewModel"
+        repository="LokiCheckout\PayNl\Component\Checkout\Payment\Method\Metjebank\IssuerRepository"
+    />
+
     <component name="loki-checkout.billing.address.company">
         <target name="loki-checkout.payment.methods"/>
     </component>

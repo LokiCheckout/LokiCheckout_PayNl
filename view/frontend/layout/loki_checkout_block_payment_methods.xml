@@ -567,5 +567,23 @@
             </block>
         </block>
 
+        <block
+            name="loki-checkout.payment.methods.paynl_payment_metjebank.form"
+            template="LokiCheckout_Core::generic/container.phtml">
+            <arguments>
+                <argument name="css_classes" xsi:type="array">
+                    <item name="block" xsi:type="array">
+                        <item name="default" xsi:type="string">my-4</item>
+                    </item>
+                </argument>
+            </arguments>
+            <block
+                name="loki-checkout.payment.methods.paynl_payment_metjebank.form.payment_option" as="payment_option"
+                template="LokiCheckout_PayNl::checkout/payment/method/metjebank/issuers.phtml">
+                <arguments>
+                    <argument name="required_error_message" xsi:type="string">Please select a valid bank</argument>
+                </arguments>
+            </block>
+        </block>
     </body>
 </page>

@@ -7,6 +7,7 @@ namespace LokiCheckout\PayNl\Test\Integration\Traits;
 use Loki\Components\Component\ComponentInterface;
 use Loki\Components\Component\ComponentRegistry;
 use LokiCheckout\Core\ViewModel\CheckoutState;
+use LokiCheckout\PayNl\Provider\IssuerProvider;
 use LokiCheckout\PayNl\Provider\TerminalProvider;
 use LokiCheckout\PayNl\Util\InstoreState;
 use Magento\Checkout\Model\Session as CheckoutSession;
@@ -62,6 +63,7 @@ trait PayNlTestTrait
     {
         $objectManager = $this->getTestObjectManager();
         $objectManager->removeSharedInstance(TerminalProvider::class);
+        $objectManager->removeSharedInstance(IssuerProvider::class);
         $objectManager->removeSharedInstance(InstoreState::class);
     }
 
