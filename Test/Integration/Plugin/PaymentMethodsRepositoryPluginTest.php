@@ -198,6 +198,16 @@ class PaymentMethodsRepositoryPluginTest extends TestCase
         $this->assertTrue($this->isAllowed('paynl_payment_instore', $this->createQuote()));
     }
 
+    public function testProductExclusiveMethodIsHiddenForCartWithoutAllowance(): void
+    {
+        $this->setStoreConfigValue('payment/paynl/product_exclusive', 'paynl_payment_boekenbon');
+
+        $quote = $this->createQuote();
+        $this->assertFalse($this->isAllowed('paynl_payment_boekenbon', $quote));
+        $this->assertTrue($this->isAllowed('paynl_payment_ideal', $quote));
+        $this->assertTrue($this->isAllowed('checkmo', $quote));
+    }
+
     public function testOtherMethodsAreNeverFiltered(): void
     {
         foreach (['checkmo', 'free'] as $code) {

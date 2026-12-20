@@ -6,6 +6,7 @@ use LokiCheckout\Core\Component\Checkout\Billing\PaymentMethods\PaymentMethodsRe
 use LokiCheckout\Core\ViewModel\CheckoutState;
 use LokiCheckout\PayNl\Provider\TerminalProvider;
 use LokiCheckout\PayNl\Util\InstoreState;
+use LokiCheckout\PayNl\Util\ProductExclusiveMethods;
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Payment\Model\MethodInterface;
 use Magento\Quote\Model\Quote;
@@ -27,6 +28,7 @@ class PaymentMethodsRepositoryPlugin
         private readonly ScopeConfigInterface $scopeConfig,
         private readonly TerminalProvider $terminalProvider,
         private readonly InstoreState $instoreState,
+        private readonly ProductExclusiveMethods $productExclusiveMethods,
     ) {
     }
 
@@ -91,6 +93,10 @@ class PaymentMethodsRepositoryPlugin
         }
 
         if (false === $this->isAllowedForCompany($code, $quote)) {
+            return false;
+        }
+
+        if (false === $this->productExclusiveMethods->isAllowed($code, $quote)) {
             return false;
         }
 
