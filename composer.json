@@ -15,6 +15,7 @@
         "loki/magento2-field-components": "^2.2",
         "magento/framework": "^102.0 | ^103.0",
         "magento/module-backend": "^102.0",
+        "magento/module-catalog": "^104.0",
         "magento/module-checkout": "^100.4",
         "magento/module-config": "^101.0",
         "magento/module-customer": "^103.0",
