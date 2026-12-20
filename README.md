@@ -26,6 +26,20 @@ bin/magento module:enable LokiCheckout_PayNl Paynl_Payment
 ```
 
 
+## Features
+- PAY. payment method icons, with the method title as alternative text.
+- Redirect to PAY. after placing the order (through the PAY. redirect controller).
+- iDEAL Fast Checkout button or modal (toggle in *Stores > Configuration > Loki Checkout > PAY. options*).
+- Extra fields for pay later and B2B methods (date of birth, CoC number, VAT number, company, Billink terms), following the PAY. `showdob`, `showkvk`, `showvat` and `showcompanyfield` settings. Values can also be copied from the checkout (setting `3`).
+- PAY. availability settings: customer groups, disallowed shipping methods, company or private customers, IP and user agent restrictions, and product-exclusive methods.
+- PAY. default payment method and payment instructions.
+- PAY. Instore: terminal selection and pin moment (pay now or at pickup).
+- PAY. Met je bank: bank selection.
+
+## Known limitations
+- iDEAL Fast Checkout is only offered in the checkout, not on the cart, minicart or product page.
+- Method-specific PAY. logic outside the checkout (for example PAY. admin features) is handled by `Paynl_Payment` itself.
+
 ## Current status
 
 <!-- badges.test.start -->
