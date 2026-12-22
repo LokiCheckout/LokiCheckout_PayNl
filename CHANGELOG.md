@@ -6,6 +6,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.2.0] - 22 December 2026
+### Added
+- PAY. Met je bank: bank selection in the payment step
+- PAY. product-exclusive payment methods are only offered when every product in the cart allows them
+
+### Changed
+- Requires Loki Checkout Core 2.8 or higher, and declares the dependencies on Magento_Catalog and Magento_Customer
+
+### Fixed
+- Instore pay-at-pickup choice and terminal selection are enforced on the server, not only hidden in the checkout
+- PAY. customer fields are validated on the server, and dates of birth more than 120 years ago are rejected
+- PAY. methods are hidden when the client IP or user agent check fails
+- Checkout fields are only copied to PAY. when configured
+- Quote ID no longer exposed in the PAY. redirect URL
+- Selected PAY. payment method is checked again when the order is placed, so a method that is no longer available (for example after changing the shipping method) can not be used
+- Configuration values not read with the store scope
+
 ## [2.1.0] - 25 November 2026
 ### Added
 - PAY. customer fields (like date of birth and company) in the payment step, copied to the payment
