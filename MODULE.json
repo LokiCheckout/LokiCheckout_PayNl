@@ -88,6 +88,7 @@
         "loki-checkout.payment.methods.paynl_payment_klarnakp.form.cocnumber",
         "loki-checkout.payment.methods.paynl_payment_klarnakp.form.dob",
         "loki-checkout.payment.methods.paynl_payment_klarnakp.form.vatnumber",
+        "loki-checkout.payment.methods.paynl_payment_metjebank.form.payment_option",
         "loki-checkout.payment.methods.paynl_payment_spraypay.form.cocnumber",
         "loki-checkout.payment.methods.paynl_payment_spraypay.form.dob",
         "loki-checkout.payment.methods.paynl_payment_spraypay.form.vatnumber",
@@ -109,7 +110,7 @@
     ],
     "tests": {
         "unit": 0,
-        "integration": 121,
+        "integration": 170,
         "functional": 16
     },
     "phpstan_level": "1",
