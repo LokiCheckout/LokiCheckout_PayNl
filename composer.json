@@ -40,5 +40,15 @@
         "psr-4": {
             "LokiCheckout\\PayNl\\": ""
         }
+    },
+    "archive": {
+        "exclude": [
+            ".github",
+            ".gitlab-ci",
+            ".gitlab-ci.yml",
+            ".gitlab-ci-local-env",
+            "Test",
+            "MODULE.json"
+        ]
     }
 }
