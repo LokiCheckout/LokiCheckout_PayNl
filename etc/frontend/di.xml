@@ -24,6 +24,14 @@
         <plugin name="LokiCheckout_PayNl::filterPaymentMethods" type="LokiCheckout\PayNl\Plugin\PaymentMethodsRepositoryPlugin" sortOrder="20"/>
     </type>
 
+    <type name="LokiCheckout\Core\Step\FinalStep\TaskListing">
+        <arguments>
+            <argument name="tasks" xsi:type="array">
+                <item name="paynlPaymentMethodAvailability" xsi:type="object">LokiCheckout\PayNl\Step\FinalStep\Task\PaymentMethodAvailabilityTask</item>
+            </argument>
+        </arguments>
+    </type>
+
     <type name="LokiCheckout\PayNl\Plugin\PaymentMethodsRepositoryPlugin">
         <arguments>
             <argument name="checkoutState" xsi:type="object">LokiCheckout\Core\ViewModel\CheckoutState\Proxy</argument>
